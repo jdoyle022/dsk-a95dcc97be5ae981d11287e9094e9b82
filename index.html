@@ -730,12 +730,20 @@ cv.addEventListener('pointerdown',hitTest);
 
 window.render=render;
 window.__state=()=>({tab:TAB, combined:DATA&&DATA.combined, coinPl:DATA&&DATA.coin&&DATA.coin.pl, dipPl:DATA&&DATA.dip&&DATA.dip.pl, feed:coinFeedOk, updated:DATA&&DATA.updated_et});
+async function bootData(){
+  if(DATA) return;
+  await new Promise(res=>{const s=document.createElement('script');s.src='data.js?_='+Date.now();s.onload=()=>{DATA=window.__DATA__;res();};s.onerror=res;document.head.appendChild(s);});
+  if(DATA) return;
+  for(const u of ['data.json?_='+Date.now(), 'https://raw.githubusercontent.com/jdoyle022/dsk-a95dcc97be5ae981d11287e9094e9b82/main/data.json?_='+Date.now()]){
+    try{const r=await fetch(u,{cache:'no-store'}); if(r.ok){DATA=await r.json(); if(DATA) return;}}catch(e){}
+  }
+}
 window.__ready=Promise.all([
   document.fonts&&document.fonts.ready,
-  new Promise(res=>{if(DATA)return res(); const s=document.createElement('script');s.src='data.js?_='+Date.now();s.onload=()=>{DATA=window.__DATA__;res();};s.onerror=res;document.head.appendChild(s);})
+  bootData()
 ]).then(()=>{
   DATA=window.__DATA__||DATA;
-  const pairs=((DATA.coin&&DATA.coin.radar)||[]).map(r=>r.pair);
+  const pairs=(((DATA||{}).coin||{}).radar||[]).map(r=>r.pair);
   if(!CAPTURE){wsConnect(pairs);restPoll(pairs); setInterval(()=>restPoll(pairs),15000); pullScan().then(sc=>{if(sc){applyScan(sc);}});} 
   else { /* still try one rest poll for preview prices, but don't block */ restPoll(pairs); }
   if(!CAPTURE){

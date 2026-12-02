@@ -21,7 +21,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p site
-          cp index.html data.json latest-scan.json manifest.json robots.txt icon.svg .nojekyll README.md site/
+          cp index.html data.js data.json latest-scan.json manifest.json robots.txt icon.svg .nojekyll README.md site/
       - uses: actions/configure-pages@v5
         with:
           enablement: true
